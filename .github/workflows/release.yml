@@ -1,0 +1,30 @@
+name: Release features
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - src/**
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      # Publishes each feature in ./src to ghcr.io/dvorst/devcontainer-features/<id>
+      # and the collection metadata to ghcr.io/dvorst/devcontainer-features.
+      # Versions already published are skipped, so bump "version" in
+      # devcontainer-feature.json to release a change.
+      - name: Publish features
+        uses: devcontainers/action@v1
+        with:
+          publish-features: "true"
+          base-path-to-features: ./src
+          generate-docs: "false"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
